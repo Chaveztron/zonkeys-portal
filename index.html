@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Wi-Fi Invitados Zonkeys</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px 22px 26px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .logo span {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: .04em;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      text-align: center;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      font-size: .9rem;
+      text-align: center;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: .9rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.3);
+    }
+
+    input:invalid[required] {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    input:valid {
+      border-color: #16a34a;
+      background: #ecfdf3;
+    }
+
+    .error {
+      display: none;
+      font-size: .75rem;
+      color: #dc2626;
+      margin-top: -4px;
+    }
+
+    .hint {
+      font-size: .75rem;
+      color: #6b7280;
+      margin-top: -4px;
+      margin-bottom: 2px;
+    }
+
+    button[type="submit"] {
+      margin-top: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 600;
+      font-size: .95rem;
+      background: #22c55e;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background .15s, box-shadow .15s, transform .05s;
+    }
+
+    button[type="submit"]:hover {
+      background: #16a34a;
+      box-shadow: 0 8px 20px rgba(22,163,74,0.35);
+      transform: translateY(-1px);
+    }
+
+    .small {
+      font-size: .75rem;
+      text-align: center;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+
+    .error-page {
+      text-align: center;
+      font-size: .95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card" id="card">
+
+      <!-- Contenido normal del portal -->
+      <div id="portal">
+        <div class="logo">
+          <span>ZONKEYS WIFI</span>
+        </div>
+        <h1>Conéctate al Wi-Fi de invitados</h1>
+        <p class="subtitle">
+          Ingresa tus datos para acceder a Internet.
+        </p>
+
+        <form id="access-form" novalidate>
+          <label for="name">Tu nombre *</label>
+          <input id="name" name="guest_name" type="text" required minlength="3"
+                 placeholder="Ej. Juan Pérez">
+          <div class="error" data-for="name">
+            Este campo no puede estar en blanco (mínimo 3 caracteres).
+          </div>
+
+          <label for="email">Tu email *</label>
+          <input id="email" name="guest_email" type="email" required
+                 placeholder="tucorreo@ejemplo.com">
+          <div class="error" data-for="email">
+            Ingresa un correo electrónico válido.
+          </div>
+
+          <label for="phone">Tu teléfono *</label>
+          <input id="phone" name="guest_phone" type="tel" required
+                 pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
+                 placeholder="10 dígitos, sin espacios">
+          <div class="error" data-for="phone">
+            Ingresa un número de teléfono de 10 dígitos (solo números).
+          </div>
+          <div class="hint">Todos los campos marcados con * son obligatorios.</div>
+
+          <button type="submit">Acceder a Internet</button>
+        </form>
+
+        <p class="small">
+          Tu información se usa solo con fines internos del club.
+        </p>
+      </div>
+
+      <!-- Mensaje de error si falta base_grant_url -->
+      <div id="error" class="error-page" style="display:none;">
+        <h2>Portal fuera de contexto</h2>
+        <p>Esta página debe ser abierta desde la red Wi-Fi invitada Zonkeys.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // === CONFIGURA AQUÍ tu Apps Script si quieres guardar datos ===
+    const APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbzzTVDFJgpLqUunQA5j_2-KXbcIXdJmkF2bcYKXKrh07g2EACZ0kD4KqyK9ik8Hjpme/exec";
+      // Si NO quieres guardar en Sheets, deja esta constante en "" (cadena vacía)
+
+    const params = new URLSearchParams(window.location.search);
+    const baseGrantUrl     = params.get("base_grant_url");
+    const userContinueUrl  = params.get("user_continue_url") || "https://www.google.com";
+    const network          = params.get("network") || "";
+
+    // Si no hay base_grant_url, mostramos mensaje de error (no tiene sentido fuera de Meraki)
+    if (!baseGrantUrl) {
+      document.getElementById("portal").style.display = "none";
+      document.getElementById("error").style.display  = "block";
+    }
+
+    const form = document.getElementById("access-form");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      // Limpia mensajes
+      hideErrors();
+
+      // Validación HTML5 básica
+      if (!form.checkValidity()) {
+        // Muestra mensajes personalizados debajo de cada input
+        showFieldError("name",  !form.name.validity.valid);
+        showFieldError("email", !form.email.validity.valid);
+        showFieldError("phone", !form.phone.validity.valid);
+        form.reportValidity(); // dispara globitos del navegador si aplica
+        return;
+      }
+
+      const name  = form.name.value.trim();
+      const email = form.email.value.trim();
+      const phone = form.phone.value.trim();
+
+      // Enviar a Apps Script para guardarlo en Google Sheets (opcional)
+      if (APPS_SCRIPT_URL) {
+        const data = new URLSearchParams();
+        data.append("guest_name",  name);
+        data.append("guest_email", email);
+        data.append("guest_phone", phone);
+        data.append("network",     network);
+
+        // No esperamos respuesta, solo "disparamos" la petición
+        fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: data
+        }).catch(function (err) {
+          console.error("Error enviando a Apps Script:", err);
+        });
+      }
+
+      // Construimos la URL de grant de Meraki
+      let redirectUrl = baseGrantUrl;
+      if (redirectUrl.indexOf("?") === -1) {
+        redirectUrl += "?";
+      } else {
+        redirectUrl += "&";
+      }
+      redirectUrl += "continue_url=" + encodeURIComponent(userContinueUrl);
+
+      // Redirigimos para que Meraki otorgue acceso
+      window.location.href = redirectUrl;
+    });
+
+    function showFieldError(fieldId, hasError) {
+      const msg = document.querySelector('.error[data-for="' + fieldId + '"]');
+      if (msg) msg.style.display = hasError ? "block" : "none";
+    }
+
+    function hideErrors() {
+      document.querySelectorAll(".error").forEach(function (el) {
+        el.style.display = "none";
+      });
+    }
+  </script>
+</body>
+</html>
