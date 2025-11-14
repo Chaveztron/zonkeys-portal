@@ -196,7 +196,7 @@
     // === CONFIGURA AQUÍ tu Apps Script si quieres guardar datos ===
     const APPS_SCRIPT_URL =
       "https://script.google.com/macros/s/AKfycbzzTVDFJgpLqUunQA5j_2-KXbcIXdJmkF2bcYKXKrh07g2EACZ0kD4KqyK9ik8Hjpme/exec";
-      // Si NO quieres guardar en Sheets, deja esta constante en "" (cadena vacía)
+      // Si NO quieres guardar en Sheets, pon APPS_SCRIPT_URL = "";
 
     const params = new URLSearchParams(window.location.search);
     const baseGrantUrl     = params.get("base_grant_url");
@@ -219,11 +219,10 @@
 
       // Validación HTML5 básica
       if (!form.checkValidity()) {
-        // Muestra mensajes personalizados debajo de cada input
         showFieldError("name",  !form.name.validity.valid);
         showFieldError("email", !form.email.validity.valid);
         showFieldError("phone", !form.phone.validity.valid);
-        form.reportValidity(); // dispara globitos del navegador si aplica
+        form.reportValidity(); // globitos del navegador
         return;
       }
 
@@ -239,7 +238,6 @@
         data.append("guest_phone", phone);
         data.append("network",     network);
 
-        // No esperamos respuesta, solo "disparamos" la petición
         fetch(APPS_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
